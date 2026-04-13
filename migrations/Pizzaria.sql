@@ -8,90 +8,94 @@ use Pizzaria;
 /**
 	Tabela de ingredientes determina quais ingredientes existem, seu valor por KG e sua quantidade em estoque
 */
-create table Ingredientes(
-	ID serial,
-    Nome varchar(100) unique not null,
-    Valor_KG decimal(10,2) not null,
-    Quantidade_KG decimal(10,2) not null,
-    Primary key(ID)
+CREATE TABLE Ingredientes (
+	ID	INTEGER,
+	Nome	varchar(100) NOT NULL UNIQUE,
+	Valor_KG	decimal(10, 2) NOT NULL,
+	Quantidade_KG	decimal(10, 2) NOT NULL,
+	PRIMARY KEY(ID AUTOINCREMENT)
 );
 
 /**
 	Tabela de Pizzas determinam quais pizzas existem
 */
-create table Pizzas(
-	ID serial,
-	Nome varchar(100) unique not null,
-	Primary key(ID)
+CREATE TABLE "Pizzas" (
+	"ID"	INTEGER,
+	"Nome"	VARCHAR(100) NOT NULL,
+	"Tamanho_ID"	INTEGER NOT NULL,
+	PRIMARY KEY("ID" AUTOINCREMENT),
+	UNIQUE("Nome","Tamanho_ID"),
+	FOREIGN KEY("Tamanho_ID") REFERENCES "Tamanhos"("ID")
 );
 
 /**
 	Tabela que define tamanhos de pizzas e um multiplicador decimal do preço
 */
 
-create table Tamanhos(
-	ID serial,
-    Tamanho varchar(3) not null unique,
-    Multiplicador decimal(4,2) unique not null,
-    primary key(ID)
+CREATE TABLE "Tamanhos" (
+	"ID"	INTEGER,
+	"Tamanho"	varchar(3) NOT NULL UNIQUE,
+	"Multiplicador"	decimal(4, 2) NOT NULL UNIQUE,
+	PRIMARY KEY("ID" AUTOINCREMENT)
 );
 
 
 /**
 	Tabela que define a relação entre pizza e ingredientes
 */
-create table Pizzas_Ingredientes(
-	ID serial,
-    Pizza_ID int not null,
-    Ingrediente_ID int not null,
-    Quantidade_Gramas int not null,
-    Primary key(ID, Pizza_ID, Ingrediente_ID),
-    Foreign Key(Pizza_ID) references Pizzas(ID)
-    on update cascade
-    on delete cascade,
-    Foreign Key (Ingrediente_ID) references Ingredientes(ID)
-    on update cascade
-    on delete cascade
+
+CREATE TABLE "Pizzas_Ingredientes" (
+	"ID"	INTEGER,
+	"Pizza_ID"	int NOT NULL,
+	"Ingrediente_ID"	int NOT NULL,
+	"Quantidade_Gramas"	int NOT NULL,
+	PRIMARY KEY("ID" AUTOINCREMENT),
+	FOREIGN KEY("Ingrediente_ID") REFERENCES "Ingredientes"("ID") on update cascade on delete cascade,
+	FOREIGN KEY("Pizza_ID") REFERENCES "Pizzas"("ID") on update cascade on delete cascade
 );
 
-drop table Pizzas_Ingredientes;
 
-use pizzaria;
-
-create table Vendas(
-	ID serial,
-    Data datetime not null,
-    Valor_Total decimal(10,2) not null,
-    primary key(ID)
+/**
+	Tabela de vendas
+*/
+CREATE TABLE "Vendas" (
+	"ID"	INTEGER,
+	"Data"	datetime NOT NULL,
+	"Valor_Total"	decimal(10, 2) NOT NULL,
+	PRIMARY KEY("ID" AUTOINCREMENT)
 );
 
-create table Itens_Vendas(
-	ID serial,
-    Venda_ID int not null,
-    Pizza_ID int not null,
-    Tamanho_ID int not null,
-    Quantidade int not null,
-    Preco decimal(10,2),
-    Primary key(ID),
-    foreign key(Venda_ID) references Vendas(ID)
-    on update cascade
-    on delete cascade,
-    foreign key(Pizza_ID) references Pizzas(ID)
-    on update cascade
-    on delete cascade
+/**
+	Tabela de itens pertencentes a vendas
+*/
+
+CREATE TABLE "Itens_Vendas" (
+	"ID"	INTEGER,
+	"Venda_ID"	int NOT NULL,
+	"Pizza_ID"	int NOT NULL,
+	"Tamanho_ID"	int NOT NULL,
+	"Quantidade"	int NOT NULL,
+	"Preco"	decimal(10, 2),
+	"Custo_Uni"	decimal(10, 2),
+	PRIMARY KEY("ID" AUTOINCREMENT),
+	FOREIGN KEY("Pizza_ID") REFERENCES "Pizzas"("ID") on update cascade on delete cascade,
+	FOREIGN KEY("Venda_ID") REFERENCES "Vendas"("ID") on update cascade on delete cascade
 );
 
-create table Pedidos(
-	ID serial,
-    Venda_ID int not null,
-    Modo_Entrega varchar(20) not null,
-    Nome_Cliente varchar(100) default '',
-    Mesa varchar(4) default '',
-    Prioridade varchar (20) default '',
-    observação varchar(255) default '',
-    primary key(ID),
-    foreign key(Venda_ID) references Vendas(ID)
-    on delete cascade
-    on update cascade
+
+/**
+	Tabela que organiza os pedidos das vendas
+*/
+CREATE TABLE "Pedidos" (
+	"ID"	INTEGER,
+	"Venda_ID"	INTEGER NOT NULL,
+	"Modo_Entrega"	VARCHAR(20) NOT NULL,
+	"Nome_Cliente"	VARCHAR(100) DEFAULT '',
+	"Endereco"	VARCHAR(255) DEFAULT '',
+	"Mesa"	VARCHAR(4) DEFAULT '',
+	"Prioridade"	VARCHAR(20) DEFAULT '',
+	"observacao"	VARCHAR(255) DEFAULT '',
+	PRIMARY KEY("ID" AUTOINCREMENT),
+	FOREIGN KEY("Venda_ID") REFERENCES "Vendas"("ID") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
